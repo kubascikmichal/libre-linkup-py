@@ -74,6 +74,14 @@ class LibreLinkUpClient:
         login_response = response.json()
         if "data" not in login_response:
             raise Exception(f"login response of unknown format: {login_response} with status code: {response.status_code}")
+        if login_response["data"].get("redirect"):
+            # Account belongs to another region: retry against that region's API
+            region = login_response["data"]["region"]
+            self.url = f"https://api-{region}.libreview.io"
+            return self.login()
+        if "authTicket" not in login_response["data"]:
+            raise Exception(f"login did not return a token (status {login_response.get('status')}); "
+                            "you may need to accept new terms in the LibreLinkUp app")
         self.jwt_token = login_response["data"]["authTicket"]["token"]
         self.country = login_response["data"]["user"]["country"]
         self.headers["authorization"] = f"Bearer {self.jwt_token}"
