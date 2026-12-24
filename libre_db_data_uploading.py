@@ -228,8 +228,26 @@ def make_client(account):
     )
 
 
+def poll_patient(conn, client, raw):
+    """Fetch and store the graph of one followed patient."""
+    client.connection = Connection(
+        patient_id=raw["patientId"],
+        first_name=raw["firstName"],
+        last_name=raw["lastName"],
+    )
+    graph = client.get_raw_graph_readings()
+    user_id, count = save_graph_data(conn, graph)
+    log.info(
+        "Saved %d readings for patient %s %s (user_id=%s)",
+        count, raw["firstName"], raw["lastName"], user_id,
+    )
+
+
 def poll_account(conn, client):
-    """Fetch the graph of every patient this follower account can see."""
+    """Fetch the graph of every patient this follower account can see.
+
+    A failure for one patient is logged and does not stop the others.
+    """
     if client.jwt_token is None:
         client.login()
 
@@ -244,18 +262,27 @@ def poll_account(conn, client):
         else:
             raise
 
+    errors = []
     for raw in connections:
-        client.connection = Connection(
-            patient_id=raw["patientId"],
-            first_name=raw["firstName"],
-            last_name=raw["lastName"],
-        )
-        graph = client.get_raw_graph_readings()
-        user_id, count = save_graph_data(conn, graph)
-        log.info(
-            "Saved %d readings for patient %s %s (user_id=%s)",
-            count, raw["firstName"], raw["lastName"], user_id,
-        )
+        try:
+            poll_patient(conn, client, raw)
+        except psycopg.OperationalError:
+            raise  # database connection problem, main() reconnects
+        except Exception as error:
+            # 401 (token) and 429 (rate limit) concern the whole account.
+            if (
+                isinstance(error, requests.HTTPError)
+                and error.response is not None
+                and error.response.status_code in (401, 429)
+            ):
+                raise
+            log.error("Error while processing patient %s %s: %r",
+                      raw.get("firstName"), raw.get("lastName"), error)
+            errors.append(error)
+
+    # Nobody succeeded: let main() count it as an account failure.
+    if errors and len(errors) == len(connections):
+        raise errors[-1]
 
 
 # ------------------------------------------------------------------- main ---
