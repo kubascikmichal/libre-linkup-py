@@ -11,7 +11,7 @@ Account file format (users/<name>.json):
         "username": "follower@example.com",
         "password": "...",
         "url": "https://api-eu2.libreview.io",
-        "version": "4.12.0"
+        "version": "4.16.0"
     }
 
 Without USER_FILES, a single account is read from LIBRE_LINK_UP_USERNAME,
@@ -38,7 +38,7 @@ FORMAT = "[%(asctime)s:%(levelname)s] %(message)s"
 log.basicConfig(format=FORMAT, datefmt="%Y-%m-%d %H:%M:%S", level=log.INFO)
 
 DEFAULT_URL = "https://api-eu2.libreview.io"
-DEFAULT_VERSION = "4.12.0"
+DEFAULT_VERSION = "4.16.0"
 
 # Consecutive login failures before warning (and the repeat interval
 # afterwards) that an account's credentials or terms acceptance need attention.
@@ -228,6 +228,14 @@ def make_client(account):
     )
 
 
+def describe_error(error):
+    """Error text plus the API's own explanation, e.g. the minimum app version."""
+    response = getattr(error, "response", None)
+    if response is not None and response.text:
+        return f"{error!r} - response: {response.text[:300]}"
+    return repr(error)
+
+
 def poll_patient(conn, client, raw):
     """Fetch and store the graph of one followed patient."""
     client.connection = Connection(
@@ -276,8 +284,8 @@ def poll_account(conn, client):
                 and error.response.status_code in (401, 429)
             ):
                 raise
-            log.error("Error while processing patient %s %s: %r",
-                      raw.get("firstName"), raw.get("lastName"), error)
+            log.error("Error while processing patient %s %s: %s",
+                      raw.get("firstName"), raw.get("lastName"), describe_error(error))
             errors.append(error)
 
     # Nobody succeeded: let main() count it as an account failure.
@@ -325,7 +333,7 @@ def main():
                 client.jwt_token = None
                 failures = failure_counts.get(name, 0) + 1
                 failure_counts[name] = failures
-                log.error("Error while processing %s: %s", name, error)
+                log.error("Error while processing %s: %s", name, describe_error(error))
                 if failures % LOGIN_FAILURE_WARNING_THRESHOLD == 0:
                     log.warning(
                         "%s failed %d consecutive times - check the credentials, "

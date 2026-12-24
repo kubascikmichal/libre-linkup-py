@@ -35,7 +35,7 @@ class LibreLinkUpClient:
         username: str,
         password: str,
         url: LibreLinkUpUrl = LibreLinkUpUrl.EU,
-        version: str = "4.7.0",
+        version: str = "4.16.0",
     ):
         """
         Create a new LibreLinkUpClient instance
@@ -44,7 +44,7 @@ class LibreLinkUpClient:
 
         Example usage:
         ```
-        client = LibreLinkUpClient(username="...", password="...", url=LibreLinkUpUrl.EU, version="4.7.0")
+        client = LibreLinkUpClient(username="...", password="...", url=LibreLinkUpUrl.EU, version="4.16.0")
         ```
         """
         self.username = username
@@ -277,7 +277,7 @@ if __name__ == "__main__":
         username=os.environ["LIBRE_LINK_UP_USERNAME"],
         password=os.environ["LIBRE_LINK_UP_PASSWORD"],
         url=os.environ["LIBRE_LINK_UP_URL"],
-        version=os.getenv("LIBRE_LINK_UP_VERSION", "4.7.0"),
+        version=os.getenv("LIBRE_LINK_UP_VERSION", "4.16.0"),
     )
     client.login()
     print(client.get_graph_readings())

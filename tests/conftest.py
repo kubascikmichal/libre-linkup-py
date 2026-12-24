@@ -12,7 +12,7 @@ client_instance = LibreLinkUpClient(
     username=os.environ["LIBRE_LINK_UP_USERNAME"],
     password=os.environ["LIBRE_LINK_UP_PASSWORD"],
     url=os.environ["LIBRE_LINK_UP_URL"],
-    version=os.getenv("LIBRE_LINK_UP_VERSION", "4.7.0"),
+    version=os.getenv("LIBRE_LINK_UP_VERSION", "4.16.0"),
 )
 
 
