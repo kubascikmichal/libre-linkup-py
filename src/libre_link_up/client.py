@@ -14,6 +14,9 @@ from pytz import timezone
 import requests
 from hashlib import sha256
 
+# Seconds to wait for a connection / between received bytes.
+REQUEST_TIMEOUT = 30
+
 
 def _convert_timestamp_string_to_datetime(
     timestamp: str, country: Optional[str]
@@ -68,6 +71,7 @@ class LibreLinkUpClient:
         response = requests.post(
             f"{self.url}/llu/auth/login",
             headers=self.headers,
+            timeout=REQUEST_TIMEOUT,
             json={"email": self.username, "password": self.password},
         )
         response.raise_for_status()
@@ -107,7 +111,7 @@ class LibreLinkUpClient:
         Returns:
             Dict[str, Any]: Raw JSON response from the LibreLinkUp API
         """
-        response = requests.get(f"{self.url}/llu/connections", headers=self.headers)
+        response = requests.get(f"{self.url}/llu/connections", headers=self.headers, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         connections = response.json()
         return connections
@@ -148,6 +152,7 @@ class LibreLinkUpClient:
         response = requests.get(
             f"{self.url}/llu/connections/{self.connection.patient_id}/graph",
             headers=self.headers,
+            timeout=REQUEST_TIMEOUT,
         )
         response.raise_for_status()
         cgm_data = response.json()
@@ -197,6 +202,7 @@ class LibreLinkUpClient:
         response = requests.get(
             f"{self.url}/llu/connections/{self.connection.patient_id}/logbook",
             headers=self.headers,
+            timeout=REQUEST_TIMEOUT,
         )
         response.raise_for_status()
         logbook_data = response.json()

@@ -3,7 +3,13 @@ name = "libre-linkup-py"
 version = "0.2.5"
 description = "Unofficial libre linkup python client"
 authors = [{ name = "Sam Purkis", email = "sam.purkis@hotmail.co.uk" }]
-dependencies = ["python-dotenv>=1.0.1", "requests>=2.31.0", "pytz>=2024.1"]
+dependencies = [
+    "python-dotenv>=1.0.1",
+    "requests>=2.31.0",
+    "pytz>=2024.1",
+    "pydantic>=2.6.3",
+    "psycopg[binary]>=3.1",
+]
 readme = "README.md"
 requires-python = ">= 3.9"
 
@@ -16,7 +22,6 @@ managed = true
 dev-dependencies = [
     "mypy>=1.8.0",
     "pytest>=8.0.2",
-    "pydantic>=2.6.3",
     "pytest-dependency>=0.6.0",
     "plotly>=5.19.0",
 ]

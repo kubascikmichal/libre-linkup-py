@@ -1,5 +1,5 @@
 """Poll LibreLinkUp and store CGM readings in the `libre` schema
-of the shared PostgreSQL database (the same one as CareLink).
+of the PostgreSQL database set by DB_NAME (e.g. libre_db).
 
 Same approach as carelink_db_data_uploading.py in carelink-python-client:
 one LibreLinkUp follower account per JSON file in USER_FILES, polled in a

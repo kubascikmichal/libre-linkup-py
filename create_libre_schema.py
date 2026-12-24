@@ -1,8 +1,7 @@
-"""Create the `libre` schema in the shared diabetes database.
+"""Create the `libre` schema in the database set by DB_NAME in .env.
 
-The Libre data lives in the same database as the CareLink data (DB_NAME in
-.env, e.g. carelink_db), in its own `libre` schema, so the API and the
-processing scripts can read and join both from a single connection.
+This can be a dedicated database (e.g. libre_db) or one shared with other
+data such as CareLink, since the tables live in their own `libre` schema.
 The database itself must already exist.
 """
 

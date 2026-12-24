@@ -1,0 +1,14 @@
+[Unit]
+Description=LibreLinkUp to PostgreSQL uploader
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+User=libre
+WorkingDirectory=/opt/libre-linkup-py
+ExecStart=/opt/libre-linkup-py/.venv/bin/python libre_db_data_uploading.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
